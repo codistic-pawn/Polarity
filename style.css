@@ -11,7 +11,7 @@ body {
   inset: 0;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
@@ -19,8 +19,54 @@ body {
 
 #game {
   display: block;
-  width: min(100vw, calc(100vh * 16 / 9));
-  width: min(100vw, calc(100dvh * 16 / 9));
+  flex: 0 0 auto;
+  width: min(calc(100vw - 240px), calc(100vh * 16 / 9));
+  width: min(calc(100vw - 240px), calc(100dvh * 16 / 9));
   aspect-ratio: 16 / 9;
   background: #343434;
+}
+
+#left-pad,
+#right-pad {
+  flex: 0 0 120px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#right-pad {
+  justify-content: flex-end;
+}
+
+button {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 3px solid #1e90ff;
+  border-radius: 50%;
+  color: #1e90ff;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.05s;
+}
+
+button svg {
+  width: 55%;
+  height: 55%;
+}
+
+#btn-flip {
+  width: 64px;
+  height: 64px;
+}
+
+button.pressed {
+  transform: scale(0.85);
 }
