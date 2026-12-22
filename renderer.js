@@ -2,7 +2,7 @@ import { CONFIG } from './config.js';
 
 const COLORS = {
   platform: '#5b8db8',
-  spike: '#5b8db8',
+  spike: '#ff4d4d',
   goal: '#01796f',
   player: '#ffff00'
 };
