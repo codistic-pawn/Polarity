@@ -7,7 +7,23 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+  <div id="left-pad">
+    <button id="btn-left" type="button" aria-label="Left">
+      <svg viewBox="0 0 24 24"><path d="M17 4 L5 12 L17 20 Z" fill="currentColor"/></svg>
+    </button>
+    <button id="btn-right" type="button" aria-label="Right">
+      <svg viewBox="0 0 24 24"><path d="M7 4 L19 12 L7 20 Z" fill="currentColor"/></svg>
+    </button>
+  </div>
+
   <canvas id="game"></canvas>
+
+  <div id="right-pad">
+    <button id="btn-flip" type="button" aria-label="Flip">
+      <svg viewBox="0 0 24 24"><path d="M12 2 L19 9 H14 V15 H19 L12 22 L5 15 H10 V9 H5 Z" fill="currentColor"/></svg>
+    </button>
+  </div>
+
   <script type="module" src="./main.js"></script>
 </body>
 </html>
