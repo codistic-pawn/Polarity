@@ -1,16 +1,19 @@
 import { CONFIG } from './config.js';
 import { input, consumeFlip, initInput } from './input.js';
+import { loadLevel } from './level.js';
+import { drawScene } from './renderer.js';
 
 const canvas = document.getElementById('game');
 canvas.width = CONFIG.WIDTH;
 canvas.height = CONFIG.HEIGHT;
 
 const ctx = canvas.getContext('2d');
-
-// Temporary test square (M2 input check)
-const size = CONFIG.TILE;
+const level = loadLevel();
+const T = CONFIG.TILE;
 const speed = 200; // pixels per second
-let x = (CONFIG.WIDTH - size) / 2;
+
+// Temporary movement until M4 (no collision yet)
+const player = { x: level.start.x, y: level.start.y };
 let onCeiling = false;
 let lastTime = performance.now();
 
@@ -19,16 +22,18 @@ function frame(now) {
   lastTime = now;
 
   const direction = Number(input.right) - Number(input.left);
-  x += direction * speed * dt;
-  x = Math.max(0, Math.min(CONFIG.WIDTH - size, x));
+  player.x += direction * speed * dt;
+  player.x = Math.max(T, Math.min(level.width - 2 * T, player.x));
 
   if (consumeFlip()) onCeiling = !onCeiling;
-  const y = onCeiling ? 0 : CONFIG.HEIGHT - size;
+  player.y = onCeiling ? T : level.height - 2 * T;
 
-  ctx.clearRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
-  ctx.fillStyle = '#ffff00';
-  ctx.fillRect(x, y, size, size);
+  const cameraX = Math.max(0, Math.min(
+    level.width - CONFIG.WIDTH,
+    player.x + T / 2 - CONFIG.WIDTH / 2
+  ));
 
+  drawScene(ctx, level, cameraX, player);
   requestAnimationFrame(frame);
 }
 
