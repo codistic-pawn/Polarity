@@ -3,7 +3,7 @@ import { CONFIG } from './config.js';
 const SPIKE_UNIT = 40;     // width of one spike group
 const FIRST_SPIKE_DELAY = 200;
 const GAP_VARIATION = 0.3; // extra seconds, random
-const MAX_SAME_SIDE = 2;   // same side in a row
+const MAX_SAME_SIDE = 1;   // same side in a row
 
 export function createLevel() {
   const spikes = [];
