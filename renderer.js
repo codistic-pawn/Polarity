@@ -3,52 +3,53 @@ import { CONFIG } from './config.js';
 const COLORS = {
   platform: '#5b8db8',
   spike: '#ff4d4d',
-  goal: '#01796f',
-  player: '#ffff00'
+  player: '#ffff00',
+  score: '#f5f5f5'
 };
 
+const TOOTH = 20; // width of one triangle
+
 function drawSpike(ctx, spike) {
-  const T = CONFIG.TILE;
-  const baseY = spike.pointsUp ? spike.y + T : spike.y;
-  const tipY = spike.y + T / 2;
+  const { WIDTH, HEIGHT, STRIP, SPIKE_HEIGHT } = CONFIG;
+  if (spike.x > WIDTH) return;
+
+  const baseY = spike.pointsUp ? HEIGHT - STRIP : STRIP;
+  const tipY = spike.pointsUp
+    ? baseY - SPIKE_HEIGHT
+    : baseY + SPIKE_HEIGHT;
 
   ctx.beginPath();
-  for (let i = 0; i < 2; i++) {
-    const left = spike.x + (i * T) / 2;
+  for (let left = spike.x; left < spike.x + spike.width; left += TOOTH) {
     ctx.moveTo(left, baseY);
-    ctx.lineTo(left + T / 4, tipY);
-    ctx.lineTo(left + T / 2, baseY);
+    ctx.lineTo(left + TOOTH / 2, tipY);
+    ctx.lineTo(left + TOOTH, baseY);
   }
   ctx.fill();
 }
 
-export function drawScene(ctx, level, cameraX, player) {
-  const T = CONFIG.TILE;
-  const firstCol = Math.floor(cameraX / T);
-  const lastCol = Math.min(level.cols - 1,
-    Math.ceil((cameraX + CONFIG.WIDTH) / T));
+function formatScore(value) {
+  return String(value).padStart(5, '0');
+}
 
-  ctx.clearRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
-  ctx.save();
-  ctx.translate(-Math.round(cameraX), 0);
+export function drawScene(ctx, { player, spikes, score, best }) {
+  const { WIDTH, HEIGHT, STRIP, PLAYER_SIZE } = CONFIG;
+
+  ctx.clearRect(0, 0, WIDTH, HEIGHT);
 
   ctx.fillStyle = COLORS.platform;
-  for (let row = 0; row < level.rows; row++) {
-    for (let col = firstCol; col <= lastCol; col++) {
-      if (level.isSolid(col, row)) {
-        ctx.fillRect(col * T, row * T, T, T);
-      }
-    }
-  }
+  ctx.fillRect(0, 0, WIDTH, STRIP);
+  ctx.fillRect(0, HEIGHT - STRIP, WIDTH, STRIP);
 
   ctx.fillStyle = COLORS.spike;
-  level.spikes.forEach((spike) => drawSpike(ctx, spike));
-
-  ctx.fillStyle = COLORS.goal;
-  ctx.fillRect(level.goal.x, level.goal.y, level.goal.w, level.goal.h);
+  spikes.forEach((spike) => drawSpike(ctx, spike));
 
   ctx.fillStyle = COLORS.player;
-  ctx.fillRect(player.x, player.y, T, T);
+  ctx.fillRect(player.x, player.y, PLAYER_SIZE, PLAYER_SIZE);
 
-  ctx.restore();
+  ctx.fillStyle = COLORS.score;
+  ctx.font = 'bold 18px monospace';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'top';
+  ctx.fillText('HI ' + formatScore(best), WIDTH - 12, 44);
+  ctx.fillText(formatScore(score), WIDTH - 12, 66);
 }
