@@ -18,5 +18,5 @@ export const CONFIG = Object.freeze({
   SCORE_INTERVAL: 0.5, // seconds per point
 
   SPIKE_HEIGHT: 20,
-  MIN_SPIKE_GAP: 0.4   // seconds between spikes
+  MIN_SPIKE_GAP: 0.2   // seconds between spikes
 });
