@@ -1,44 +1,41 @@
 import { CONFIG } from './config.js';
-import { LEVEL_1 } from './level-data.js';
 
-export function loadLevel(map = LEVEL_1) {
-  const T = CONFIG.TILE;
-  const rows = map.length;
-  const cols = map[0].length;
+const SPIKE_UNIT = 40;    // width of one spike group
+const FIRST_SPIKE_DELAY = 200;
+const GAP_VARIATION = 0.6; // extra seconds, random
+
+export function createLevel() {
   const spikes = [];
-  let start = null;
-  let goal = null;
 
-  map.forEach((line, row) => {
-    if (line.length !== cols) {
-      throw new Error(`Level row ${row} has wrong length`);
-    }
-    [...line].forEach((char, col) => {
-      const x = col * T;
-      const y = row * T;
-      if (char === '^' || char === 'v') {
-        spikes.push({ x, y, pointsUp: char === '^' });
-      }
-      if (char === 'P') start = { x, y };
-      if (char === 'G') goal = { x, y, w: T, h: T };
+  function addSpike(x) {
+    const count = Math.random() < 0.3 ? 2 : 1;
+    spikes.push({
+      x,
+      width: count * SPIKE_UNIT,
+      pointsUp: Math.random() < 0.5
     });
-  });
-
-  if (!start || !goal) throw new Error('Level needs P and G');
-
-  function isSolid(col, row) {
-    if (col < 0 || col >= cols || row < 0 || row >= rows) return true;
-    return map[row][col] === '#';
   }
 
-  return {
-    cols,
-    rows,
-    width: cols * T,
-    height: rows * T,
-    spikes,
-    start,
-    goal,
-    isSolid
-  };
+  function reset() {
+    spikes.length = 0;
+    addSpike(CONFIG.WIDTH + FIRST_SPIKE_DELAY);
+  }
+
+  function update(distance, speed) {
+    spikes.forEach((spike) => { spike.x -= distance; });
+
+    while (spikes.length && spikes[0].x + spikes[0].width < 0) {
+      spikes.shift();
+    }
+
+    const last = spikes[spikes.length - 1];
+    if (!last || last.x < CONFIG.WIDTH) {
+      const seconds = CONFIG.MIN_SPIKE_GAP + Math.random() * GAP_VARIATION;
+      const from = last ? last.x + last.width : CONFIG.WIDTH;
+      addSpike(Math.max(CONFIG.WIDTH, from + seconds * speed));
+    }
+  }
+
+  reset();
+  return { spikes, reset, update };
 }
