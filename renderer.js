@@ -163,10 +163,8 @@ function drawPlayer(ctx, player) {
   const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
   lastFrameTime = now;
 
-  // Constant clockwise rotation on both surfaces
-  if (player.grounded) {
-    rotation += dt * 5;
-  }
+  // Continuous clockwise rotation in every state
+  rotation += dt * 5;
 
   const centerX = player.x + size / 2;
   const centerY = player.y + size / 2;
