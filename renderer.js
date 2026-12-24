@@ -3,6 +3,7 @@ import { CONFIG } from './config.js';
 
 const COLORS = {
   fallback: '#050b18',
+  player: '#FFD600',
   edge: '#1e90ff',
   spike: '#E53950',
   spikeOutline: '#8F1D35',
@@ -15,8 +16,6 @@ const COLORS = {
 const TOOTH = 20;
 const EDGE = 3;
 
-// Game assets
-const character = new Image();
 const background = new Image();
 
 function loadImage(image, src) {
@@ -32,25 +31,12 @@ function loadImage(image, src) {
 }
 
 export function preloadAssets(onProgress = () => {}) {
-  const assets = [
-    loadImage(background, './background.jpg'),
-    loadImage(character, './character.png')
-  ];
-
-  let loaded = 0;
-
-  return Promise.all(
-    assets.map(asset =>
-      asset.then(result => {
-        loaded++;
-        onProgress(loaded / assets.length);
-        return result;
-      })
-    )
-  );
+  return loadImage(background, './background.jpg').then(result => {
+    onProgress(1);
+    return result;
+  });
 }
 
-// Loading screen
 export function drawLoading(ctx, progress, error = false) {
   const { WIDTH, HEIGHT } = CONFIG;
 
@@ -104,9 +90,6 @@ export function drawLoading(ctx, progress, error = false) {
   }
 }
 
-let rotation = 0;
-let lastFrameTime = 0;
-
 function renderBackground(ctx) {
   const { WIDTH, HEIGHT, STRIP } = CONFIG;
 
@@ -152,30 +135,13 @@ function drawSpike(ctx, spike) {
 }
 
 function drawPlayer(ctx, player) {
-  const size = CONFIG.PLAYER_SIZE;
-
-  const now = performance.now();
-
-  if (lastFrameTime === 0) {
-    lastFrameTime = now;
-  }
-
-  const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
-  lastFrameTime = now;
-
-  // Continuous clockwise rotation in every state
-  rotation += dt * 5;
-
-  const centerX = player.x + size / 2;
-  const centerY = player.y + size / 2;
-
-  ctx.save();
-  ctx.translate(centerX, centerY);
-  ctx.rotate(rotation);
-
-  ctx.drawImage(character, -34, -34, 68, 68);
-
-  ctx.restore();
+  ctx.fillStyle = COLORS.player;
+  ctx.fillRect(
+    player.x,
+    player.y,
+    CONFIG.PLAYER_SIZE,
+    CONFIG.PLAYER_SIZE
+  );
 }
 
 function formatScore(value) {
@@ -183,9 +149,9 @@ function formatScore(value) {
 }
 
 export function drawScene(ctx, { player, spikes, score, best }) {
-  const { WIDTH, HEIGHT } = CONFIG;
+  const { WIDTH } = CONFIG;
 
-  ctx.clearRect(0, 0, WIDTH, HEIGHT);
+  ctx.clearRect(0, 0, WIDTH, CONFIG.HEIGHT);
 
   renderBackground(ctx);
 
