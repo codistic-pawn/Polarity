@@ -57,11 +57,11 @@ function drawSpike(ctx, spike) {
   ctx.lineWidth = 1;
 
   for (
-    let left = spike.x;
-    left < spike.x + spike.width;
-    left += TOOTH
-  ) {
-    const centerX = left + TOOTH / 2;
+  let left = Math.round(spike.x);
+  left < Math.round(spike.x + spike.width);
+  left += TOOTH
+) {
+  
 
     ctx.beginPath();
     ctx.moveTo(left, baseY);
