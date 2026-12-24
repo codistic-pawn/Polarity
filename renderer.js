@@ -61,7 +61,7 @@ function drawSpike(ctx, spike) {
     ? baseY - SPIKE_HEIGHT
     : baseY;
 
-  const spikeWidth = 16;
+  const spikeWidth = 20;
   const spikeHeight = SPIKE_HEIGHT;
 
   // Draw one individual spike for every 20-unit segment
