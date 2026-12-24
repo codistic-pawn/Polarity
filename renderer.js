@@ -12,19 +12,23 @@ const COLORS = {
 const TOOTH = 20;
 const EDGE = 3;
 
-// Character sprite
+// Load character and spike sprites
 const character = new Image();
 character.src = './character.png';
 
+const spikeImage = new Image();
+spikeImage.src = './spike.png';
+
+// Spike artwork bounds inside the 1024x1024 PNG
+const SPIKE_CROP = {
+  x: 262,
+  y: 117,
+  width: 501,
+  height: 781
+};
+
 let rotation = 0;
 let lastFrameTime = 0;
-
-function drawBackground(ctx) {
-  const { WIDTH, HEIGHT, STRIP } = CONFIG;
-
-  const background = new Image();
-  // Background is loaded separately below.
-}
 
 const background = new Image();
 background.src = './background.jpg';
@@ -46,35 +50,75 @@ function renderBackground(ctx) {
 
 function drawSpike(ctx, spike) {
   const { WIDTH, HEIGHT, STRIP, SPIKE_HEIGHT } = CONFIG;
-  if (spike.x > WIDTH) return;
+
+  if (spike.x > WIDTH || spike.x + spike.width < 0) return;
 
   const baseY = spike.pointsUp
     ? HEIGHT - STRIP
     : STRIP;
 
-  const tipY = spike.pointsUp
+  const topY = spike.pointsUp
     ? baseY - SPIKE_HEIGHT
-    : baseY + SPIKE_HEIGHT;
+    : baseY;
 
-  ctx.beginPath();
+  const spikeWidth = 16;
+  const spikeHeight = SPIKE_HEIGHT;
 
-  for (
-    let left = spike.x;
-    left < spike.x + spike.width;
-    left += TOOTH
-  ) {
-    ctx.moveTo(left, baseY);
-    ctx.lineTo(left + TOOTH / 2, tipY);
-    ctx.lineTo(left + TOOTH, baseY);
+  // Draw one individual spike for every 20-unit segment
+  for (let left = spike.x; left < spike.x + spike.width; left += TOOTH) {
+    const centerX = left + TOOTH / 2;
+
+    if (
+      spikeImage.complete &&
+      spikeImage.naturalWidth
+    ) {
+      ctx.save();
+
+      if (spike.pointsUp) {
+        ctx.drawImage(
+          spikeImage,
+          SPIKE_CROP.x,
+          SPIKE_CROP.y,
+          SPIKE_CROP.width,
+          SPIKE_CROP.height,
+          centerX - spikeWidth / 2,
+          topY,
+          spikeWidth,
+          spikeHeight
+        );
+      } else {
+        ctx.translate(centerX, topY + spikeHeight / 2);
+        ctx.scale(1, -1);
+
+        ctx.drawImage(
+          spikeImage,
+          SPIKE_CROP.x,
+          SPIKE_CROP.y,
+          SPIKE_CROP.width,
+          SPIKE_CROP.height,
+          -spikeWidth / 2,
+          -spikeHeight / 2,
+          spikeWidth,
+          spikeHeight
+        );
+      }
+
+      ctx.restore();
+    } else {
+      // Fallback until the PNG loads
+      ctx.fillStyle = COLORS.spike;
+      ctx.beginPath();
+      ctx.moveTo(left, baseY);
+      ctx.lineTo(centerX, spike.pointsUp ? topY : topY + spikeHeight);
+      ctx.lineTo(left + TOOTH, baseY);
+      ctx.fill();
+    }
   }
-
-  ctx.fill();
 }
 
 function drawPlayer(ctx, player) {
   const size = CONFIG.PLAYER_SIZE;
 
-  // Frame-rate independent rolling animation
   const now = performance.now();
 
   if (lastFrameTime === 0) {
@@ -84,7 +128,6 @@ function drawPlayer(ctx, player) {
   const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
   lastFrameTime = now;
 
-  // Roll only while touching a surface
   if (player.grounded) {
     rotation += dt * 5 * player.dir;
   }
@@ -93,15 +136,12 @@ function drawPlayer(ctx, player) {
   const centerY = player.y + size / 2;
 
   ctx.save();
-
   ctx.translate(centerX, centerY);
   ctx.rotate(rotation);
 
   if (character.complete && character.naturalWidth) {
-    // 68x68 canvas area gives approximately 40x40 visible artwork
     ctx.drawImage(character, -34, -34, 68, 68);
   } else {
-    // Temporary fallback while PNG loads
     ctx.fillStyle = COLORS.player;
     ctx.fillRect(-size / 2, -size / 2, size, size);
   }
@@ -120,7 +160,6 @@ export function drawScene(ctx, { player, spikes, score, best }) {
 
   renderBackground(ctx);
 
-  ctx.fillStyle = COLORS.spike;
   spikes.forEach(spike => drawSpike(ctx, spike));
 
   drawPlayer(ctx, player);
