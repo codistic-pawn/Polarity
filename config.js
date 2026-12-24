@@ -1,11 +1,11 @@
 export const CONFIG = Object.freeze({
-  WIDTH: 640,
-  HEIGHT: 360,
+  WIDTH: 360,
+  HEIGHT: 640,
   TILE: 40,
 
-  STRIP: 130,          // floor and roof thickness
+  STRIP: 270,          // floor and roof thickness
   PLAYER_SIZE: 40,
-  PLAYER_X: 120,      // player stays here
+  PLAYER_X: 40,       // player stays here
   GRAVITY: 4500,      // pixels per second squared
 
   BASE_SPEED: 200,    // pixels per second at 1x
