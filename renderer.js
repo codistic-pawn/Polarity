@@ -1,13 +1,33 @@
 import { CONFIG } from './config.js';
 
 const COLORS = {
-  platform: '#5b8db8',
+  fallback: '#050301',
+  edge: '#1e90ff',
   spike: '#ff4d4d',
   player: '#ffff00',
   score: '#f5f5f5'
 };
 
 const TOOTH = 20; // width of one triangle
+const EDGE = 3;   // border line thickness
+
+const background = new Image();
+background.src = './background.jpg';
+
+function drawBackground(ctx) {
+  const { WIDTH, HEIGHT, STRIP } = CONFIG;
+
+  if (background.complete && background.naturalWidth) {
+    ctx.drawImage(background, 0, 0, WIDTH, HEIGHT);
+  } else {
+    ctx.fillStyle = COLORS.fallback;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  }
+
+  ctx.fillStyle = COLORS.edge;
+  ctx.fillRect(0, STRIP - EDGE, WIDTH, EDGE);
+  ctx.fillRect(0, HEIGHT - STRIP, WIDTH, EDGE);
+}
 
 function drawSpike(ctx, spike) {
   const { WIDTH, HEIGHT, STRIP, SPIKE_HEIGHT } = CONFIG;
@@ -32,13 +52,10 @@ function formatScore(value) {
 }
 
 export function drawScene(ctx, { player, spikes, score, best }) {
-  const { WIDTH, HEIGHT, STRIP, PLAYER_SIZE } = CONFIG;
+  const { WIDTH, HEIGHT, PLAYER_SIZE } = CONFIG;
 
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
-
-  ctx.fillStyle = COLORS.platform;
-  ctx.fillRect(0, 0, WIDTH, STRIP);
-  ctx.fillRect(0, HEIGHT - STRIP, WIDTH, STRIP);
+  drawBackground(ctx);
 
   ctx.fillStyle = COLORS.spike;
   spikes.forEach((spike) => drawSpike(ctx, spike));
