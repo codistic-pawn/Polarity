@@ -2,30 +2,59 @@
 import { CONFIG } from './config.js';
 
 const COLORS = {
-  fallback: '#050301',
+  fallback: '#050b18',
   edge: '#1e90ff',
   spike: '#E53950',
   spikeOutline: '#8F1D35',
-  player: '#ffff00',
-  score: '#f5f5f5'
+  score: '#f5f5f5',
+  barBackground: '#263447',
+  barFill: '#1e90ff',
+  loadingText: '#f5f5f5'
 };
 
 const TOOTH = 20;
 const EDGE = 3;
 
-// Character sprite
+// Game assets
 const character = new Image();
-character.src = './character.png';
-
-// Background
 const background = new Image();
-background.src = './background.jpg';
 
-let rotation = 0;
-let lastFrameTime = 0;
+function loadImage(image, src) {
+  return new Promise((resolve, reject) => {
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('Failed to load ' + src));
+    image.src = src;
 
-function renderBackground(ctx) {
-  const { WIDTH, HEIGHT, STRIP } = CONFIG;
+    if (image.complete && image.naturalWidth) {
+      resolve(image);
+    }
+  });
+}
+
+export function preloadAssets(onProgress = () => {}) {
+  const assets = [
+    loadImage(background, './background.jpg'),
+    loadImage(character, './character.png')
+  ];
+
+  let loaded = 0;
+
+  return Promise.all(
+    assets.map(asset =>
+      asset.then(result => {
+        loaded++;
+        onProgress(loaded / assets.length);
+        return result;
+      })
+    )
+  );
+}
+
+// Loading screen
+export function drawLoading(ctx, progress, error = false) {
+  const { WIDTH, HEIGHT } = CONFIG;
+
+  ctx.clearRect(0, 0, WIDTH, HEIGHT);
 
   if (background.complete && background.naturalWidth) {
     ctx.drawImage(background, 0, 0, WIDTH, HEIGHT);
@@ -33,6 +62,55 @@ function renderBackground(ctx) {
     ctx.fillStyle = COLORS.fallback;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
   }
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  ctx.fillStyle = COLORS.loadingText;
+  ctx.font = 'bold 18px monospace';
+  ctx.fillText(
+    error ? 'LOADING FAILED' : 'PREPARING GAME',
+    WIDTH / 2,
+    HEIGHT / 2 - 35
+  );
+
+  const barWidth = 220;
+  const barHeight = 10;
+  const barX = (WIDTH - barWidth) / 2;
+  const barY = HEIGHT / 2;
+
+  ctx.fillStyle = COLORS.barBackground;
+  ctx.fillRect(barX, barY, barWidth, barHeight);
+
+  ctx.fillStyle = COLORS.barFill;
+  ctx.fillRect(
+    barX,
+    barY,
+    barWidth * Math.max(0, Math.min(1, progress)),
+    barHeight
+  );
+
+  ctx.strokeStyle = COLORS.loadingText;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(barX, barY, barWidth, barHeight);
+
+  if (!error) {
+    ctx.font = '12px monospace';
+    ctx.fillText(
+      Math.floor(progress * 100) + '%',
+      WIDTH / 2,
+      barY + 28
+    );
+  }
+}
+
+let rotation = 0;
+let lastFrameTime = 0;
+
+function renderBackground(ctx) {
+  const { WIDTH, HEIGHT, STRIP } = CONFIG;
+
+  ctx.drawImage(background, 0, 0, WIDTH, HEIGHT);
 
   ctx.fillStyle = COLORS.edge;
   ctx.fillRect(0, STRIP - EDGE, WIDTH, EDGE);
@@ -97,12 +175,7 @@ function drawPlayer(ctx, player) {
   ctx.translate(centerX, centerY);
   ctx.rotate(rotation);
 
-  if (character.complete && character.naturalWidth) {
-    ctx.drawImage(character, -34, -34, 68, 68);
-  } else {
-    ctx.fillStyle = COLORS.player;
-    ctx.fillRect(-size / 2, -size / 2, size, size);
-  }
+  ctx.drawImage(character, -34, -34, 68, 68);
 
   ctx.restore();
 }
