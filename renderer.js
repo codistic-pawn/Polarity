@@ -134,11 +134,10 @@ function drawSpike(ctx, spike) {
   ctx.strokeStyle = COLORS.spikeOutline;
   ctx.lineWidth = 1;
 
-  for (
-    let left = spike.x;
-    left < spike.x + spike.width;
-    left += TOOTH
-  ) {
+  const toothCount = Math.round(spike.width / TOOTH);
+
+  for (let i = 0; i < toothCount; i++) {
+    const left = spike.x + i * TOOTH;
     const centerX = left + TOOTH / 2;
 
     ctx.beginPath();
