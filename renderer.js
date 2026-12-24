@@ -10,7 +10,7 @@ const COLORS = {
   score: '#f5f5f5'
 };
 
-const TOOTH = 20;
+const TOOTH = 40;
 const EDGE = 3;
 
 // Character sprite
