@@ -10,7 +10,7 @@ const COLORS = {
   score: '#f5f5f5'
 };
 
-const TOOTH = 40;
+const TOOTH = 20;
 const EDGE = 3;
 
 // Character sprite
@@ -57,11 +57,11 @@ function drawSpike(ctx, spike) {
   ctx.lineWidth = 1;
 
   for (
-  let left = Math.round(spike.x);
-  left < Math.round(spike.x + spike.width);
-  left += TOOTH
-) {
-  
+    let left = spike.x;
+    left < spike.x + spike.width;
+    left += TOOTH
+  ) {
+    const centerX = left + TOOTH / 2;
 
     ctx.beginPath();
     ctx.moveTo(left, baseY);
