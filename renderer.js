@@ -4,7 +4,8 @@ import { CONFIG } from './config.js';
 const COLORS = {
   fallback: '#050301',
   edge: '#1e90ff',
-  spike: '#ff4d4d',
+  spike: '#E53950',
+  spikeOutline: '#8F1D35',
   player: '#ffff00',
   score: '#f5f5f5'
 };
@@ -12,26 +13,16 @@ const COLORS = {
 const TOOTH = 20;
 const EDGE = 3;
 
-// Load character and spike sprites
+// Character sprite
 const character = new Image();
 character.src = './character.png';
 
-const spikeImage = new Image();
-spikeImage.src = './spike.png';
-
-// Spike artwork bounds inside the 1024x1024 PNG
-const SPIKE_CROP = {
-  x: 262,
-  y: 117,
-  width: 501,
-  height: 781
-};
+// Background
+const background = new Image();
+background.src = './background.jpg';
 
 let rotation = 0;
 let lastFrameTime = 0;
-
-const background = new Image();
-background.src = './background.jpg';
 
 function renderBackground(ctx) {
   const { WIDTH, HEIGHT, STRIP } = CONFIG;
@@ -57,62 +48,29 @@ function drawSpike(ctx, spike) {
     ? HEIGHT - STRIP
     : STRIP;
 
-  const topY = spike.pointsUp
+  const tipY = spike.pointsUp
     ? baseY - SPIKE_HEIGHT
-    : baseY;
+    : baseY + SPIKE_HEIGHT;
 
-  const spikeWidth = 20;
-  const spikeHeight = SPIKE_HEIGHT;
+  ctx.fillStyle = COLORS.spike;
+  ctx.strokeStyle = COLORS.spikeOutline;
+  ctx.lineWidth = 1;
 
-  // Draw one individual spike for every 20-unit segment
-  for (let left = spike.x; left < spike.x + spike.width; left += TOOTH) {
+  for (
+    let left = spike.x;
+    left < spike.x + spike.width;
+    left += TOOTH
+  ) {
     const centerX = left + TOOTH / 2;
 
-    if (
-      spikeImage.complete &&
-      spikeImage.naturalWidth
-    ) {
-      ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(left, baseY);
+    ctx.lineTo(centerX, tipY);
+    ctx.lineTo(left + TOOTH, baseY);
+    ctx.closePath();
 
-      if (spike.pointsUp) {
-        ctx.drawImage(
-          spikeImage,
-          SPIKE_CROP.x,
-          SPIKE_CROP.y,
-          SPIKE_CROP.width,
-          SPIKE_CROP.height,
-          centerX - spikeWidth / 2,
-          topY,
-          spikeWidth,
-          spikeHeight
-        );
-      } else {
-        ctx.translate(centerX, topY + spikeHeight / 2);
-        ctx.scale(1, -1);
-
-        ctx.drawImage(
-          spikeImage,
-          SPIKE_CROP.x,
-          SPIKE_CROP.y,
-          SPIKE_CROP.width,
-          SPIKE_CROP.height,
-          -spikeWidth / 2,
-          -spikeHeight / 2,
-          spikeWidth,
-          spikeHeight
-        );
-      }
-
-      ctx.restore();
-    } else {
-      // Fallback until the PNG loads
-      ctx.fillStyle = COLORS.spike;
-      ctx.beginPath();
-      ctx.moveTo(left, baseY);
-      ctx.lineTo(centerX, spike.pointsUp ? topY : topY + spikeHeight);
-      ctx.lineTo(left + TOOTH, baseY);
-      ctx.fill();
-    }
+    ctx.fill();
+    ctx.stroke();
   }
 }
 
